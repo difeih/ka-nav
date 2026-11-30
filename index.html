@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KA Campus Navigator / 卡尔斯鲁厄高校导航</title>
+<meta name="description" content="Quickly locate buildings, lecture halls, and venues across Karlsruhe universities (KIT, HKA, PH, HfM, HfG, DHBW) with one-tap Google and Apple Maps navigation.">
+<meta property="og:title" content="KA Campus Navigator">
+<meta property="og:description" content="Find any Karlsruhe university building or hall (KIT, HKA, PH, HfM, HfG, DHBW) and navigate instantly.">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --brand:#1d4ed8;
+  --brand-hover:#1e40af;
+  --brand-light:#eff6ff;
+  --brand-border:#93c5fd;
+  --bg-page:#f8fafc;
+  --bg-card:#ffffff;
+  --border-light:#e2e8f0;
+  --text-main:#0f172a;
+  --text-sub:#334155;
+  --text-muted:#475569;
+  --apple-btn:#1c1c1e;
+  --nav-btn:#1d4ed8;
+  --map-btn:#2563eb;
+  --status-bg:#eff6ff;
+  --status-border:#93c5fd;
+  --status-text:#1e3a8a;
+}
+
+@media(prefers-color-scheme:dark){
+  :root{
+    --brand:#60a5fa;
+    --brand-hover:#3b82f6;
+    --brand-light:#172554;
+    --brand-border:#1e40af;
+    --bg-page:#121212;
+    --bg-card:#1e1e1e;
+    --border-light:#2e2e2e;
+    --text-main:#ffffff;
+    --text-sub:#f3f4f6;
+    --text-muted:#d1d5db;
+    --apple-btn:#2d2d30;
+    --nav-btn:#2563eb;
+    --map-btn:#1d4ed8;
+    --status-bg:#172554;
+    --status-border:#1e40af;
+    --status-text:#dbeafe;
+  }
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  margin:0;padding:16px;
+  background:var(--bg-page);
+  color:var(--text-main);
+  min-height:100vh;
+}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+h1{font-size:21px;margin:0;font-weight:700;letter-spacing:-0.3px;color:var(--text-main)}
+.lang{display:flex;gap:6px;flex-shrink:0}
+.lang button{
+  padding:6px 12px;border-radius:20px;
+  border:1.5px solid var(--brand);
+  background:var(--bg-card);
+  color:var(--brand);
+  font-size:13px;cursor:pointer;font-weight:600;
+  transition:all 0.15s ease;
+}
+.lang button.on{background:var(--brand);color:#ffffff}
+.lang button:hover:not(.on){background:var(--brand-light)}
+
+p.sub{color:var(--text-sub);margin:0 0 12px;font-size:13.5px;line-height:1.55}
+
+.status{
+  font-size:12.5px;color:var(--status-text);
+  background:var(--status-bg);
+  border:1px solid var(--status-border);
+  border-radius:9px;padding:8px 12px;
+  margin-bottom:12px;line-height:1.45;
+  font-weight:500;
+}
+.status.offline{background:#2a2310;border-color:#5c4c15;color:#fef08a}
+
+.search-wrap{position:relative;margin-bottom:10px}
+input[type=search]{
+  width:100%;padding:13px 44px 13px 14px;
+  font-size:16.5px;
+  border:2px solid var(--brand);
+  border-radius:12px;outline:none;
+  background:var(--bg-card);color:var(--text-main);
+  transition:border-color 0.15s, box-shadow 0.15s;
+  -webkit-appearance:none;appearance:none;
+}
+input[type=search]:focus{
+  border-color:var(--brand-hover);
+  box-shadow:0 0 0 3px rgba(29,78,216,0.22);
+}
+input[type=search]::-webkit-search-cancel-button{display:none}
+.clear-btn{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;
+  color:var(--text-muted);font-size:18px;line-height:1;
+  padding:6px;display:none;
+}
+.clear-btn.visible{display:block}
+
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.fbtn{
+  border:1.5px solid var(--border-light);
+  background:var(--bg-card);color:var(--text-sub);
+  border-radius:20px;padding:6px 13px;
+  font-size:13px;cursor:pointer;font-weight:600;
+  transition:all 0.15s;
+}
+.fbtn.on{border-color:var(--brand);background:var(--brand);color:#ffffff}
+.fbtn:hover:not(.on){border-color:var(--brand);color:var(--brand)}
+
+.chips-section{margin-bottom:8px;transition:opacity 0.2s}
+.chips-section.hidden{display:none}
+.chips-title{font-size:12.5px;color:var(--text-muted);margin:0 0 6px 2px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{
+  border:1px solid var(--border-light);
+  background:var(--bg-card);color:var(--text-main);
+  border-radius:18px;padding:6px 12px;
+  font-size:13px;cursor:pointer;font-weight:600;
+  transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;
+}
+.chip strong{color:var(--brand)}
+.chip:hover{border-color:var(--brand);background:var(--brand-light)}
+.chip small{color:var(--text-sub);font-weight:500}
+
+.count{font-size:13px;color:var(--text-sub);margin:8px 0 4px 2px;font-weight:500}
+
+.card{
+  background:var(--bg-card);
+  border:1px solid var(--border-light);
+  border-radius:12px;padding:14px 15px;margin:9px 0;
+  box-shadow:0 1px 4px rgba(0,0,0,0.06);
+}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:5px}
+.card h3{margin:0;font-size:16.5px;line-height:1.35;font-weight:700;color:var(--text-main)}
+.uni-badge{
+  flex-shrink:0;
+  font-size:11.5px;font-weight:700;
+  padding:2px 8px;border-radius:12px;
+  background:var(--brand-light);
+  color:var(--brand);
+  border:1px solid var(--brand-border);
+  line-height:1.4;
+}
+.meta{color:var(--text-sub);font-size:13.5px;line-height:1.6;font-weight:500}
+.meta .coords{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;color:var(--text-muted);margin-top:3px;font-weight:500}
+
+.btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+a.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:8px 13px;border-radius:8px;text-decoration:none;
+  font-size:13.5px;font-weight:600;transition:opacity 0.15s;
+}
+a.btn:hover{opacity:0.9}
+a.g{background:var(--nav-btn);color:#ffffff}
+a.g2{background:var(--map-btn);color:#ffffff}
+a.ap{background:var(--apple-btn);color:#ffffff}
+a.k{background:var(--brand-light);color:var(--brand);border:1px solid var(--brand-border)}
+a.o{background:rgba(128,128,128,0.15);color:var(--text-main);border:1px solid var(--border-light)}
+
+button.copybtn{
+  padding:8px 12px;border-radius:8px;
+  border:1px solid var(--border-light);
+  background:var(--bg-card);color:var(--text-sub);
+  font-size:13px;cursor:pointer;font-weight:600;
+  transition:all 0.15s;
+}
+button.copybtn:hover{border-color:var(--brand);color:var(--brand)}
+button.copybtn.ok{background:var(--brand-light);border-color:var(--brand);color:var(--brand)}
+
+.note{
+  font-size:13px;color:var(--text-sub);line-height:1.6;
+  background:var(--bg-card);
+  border:1px solid var(--border-light);
+  border-left:4px solid var(--brand);
+  border-radius:10px;padding:11px 14px;margin-top:16px;
+}
+footer{
+  font-size:12px;color:var(--text-muted);line-height:1.6;
+  margin-top:18px;padding-top:12px;border-top:1px solid var(--border-light);
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1 id="title">KA Campus Navigator</h1>
+  <div class="lang">
+    <button id="btn-en" class="on">English</button>
+    <button id="btn-zh">中文</button>
+  </div>
+</div>
+<p class="sub" id="sub"></p>
+<div class="status" id="status"></div>
+
+<div class="search-wrap">
+  <input id="q" type="search" autocomplete="off" spellcheck="false" autofocus>
+  <button class="clear-btn" id="clear-btn" aria-label="Clear">✕</button>
+</div>
+
+<div class="filters" id="uni-filters"></div>
+<div class="filters" id="filters"></div>
+
+<div class="chips-section" id="chips-section">
+  <div class="chips-title" id="chips-title">Quick Landmarks:</div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div class="count" id="count"></div>
+<div id="results"></div>
+<div class="note" id="note"></div>
+<footer id="footer"></footer>
+
+<script>
+const EMBEDDED = {"data":[{"t":"Emil-Mosonyi-Hörsaal HS 62 (10.81)","c":"lecturehall","lat":49.01014,"lng":8.41554,"addr":"Otto-Ammann-Platz 1","u":"KIT"},{"t":"Theodor-Rehbock-Hörsaal HS 59 (10.81)","c":"lecturehall","lat":49.01014,"lng":8.41554,"addr":"Otto-Ammann-Platz 1","u":"KIT"},{"t":"Engesser-Hörsaal HS 93 (10.81)","c":"lecturehall","lat":49.01014,"lng":8.41554,"addr":"Otto-Ammann-Platz 1","u":"KIT"},{"t":"Egon-Eiermann-Hörsaal (20.40)","c":"lecturehall","lat":49.01097,"lng":8.41095,"u":"KIT"},{"t":"Sport-Hörsaal (40.40)","c":"lecturehall","lat":49.0158,"lng":8.41636,"u":"KIT"},{"t":"Hochspannungstechnik-Hörsaal (30.35)","c":"lecturehall","lat":49.01197,"lng":8.41272,"u":"KIT"},{"t":"Johann-Gottfried-Tulla-Hörsaal (11.40)","c":"lecturehall","lat":49.01023,"lng":8.41187,"u":"KIT"},{"t":"Hörsaal am Fasanengarten (50.35)","c":"lecturehall","lat":49.01472,"lng":8.42042,"u":"KIT"},{"t":"Otto-Lehmann-Hörsaal (30.22)","c":"lecturehall","lat":49.01242,"lng":8.41073,"u":"KIT"},{"t":"Friedrich-Engesser-Hörsaal (10.81)","c":"lecturehall","lat":49.01014,"lng":8.41554,"u":"KIT"},{"t":"Kleiner Hörsaal Elektrotechnik (11.10)","c":"lecturehall","lat":49.01065,"lng":8.41281,"u":"KIT"},{"t":"Lichttechnik-Hörsaal (30.34)","c":"lecturehall","lat":49.01212,"lng":8.41304,"u":"KIT"},{"t":"Großer Hörsaal Bauingenieure (10.50)","c":"lecturehall","lat":49.00962,"lng":8.417,"u":"KIT"},{"t":"Carl-Benz-Hörsaal (10.21)","c":"lecturehall","lat":49.00946,"lng":8.41343,"u":"KIT"},{"t":"Franz-Grashof-Hörsaal (10.91)","c":"lecturehall","lat":49.00994,"lng":8.41329,"u":"KIT"},{"t":"Architektur-Hörsaal 9 (20.40)","c":"lecturehall","lat":49.01097,"lng":8.41095,"u":"KIT"},{"t":"Engelbert-Arnold-Hörsaal (11.10)","c":"lecturehall","lat":49.01064,"lng":8.41281,"u":"KIT"},{"t":"Ferdinand-Redtenbacher-Hörsaal (10.91)","c":"lecturehall","lat":49.00992,"lng":8.41283,"u":"KIT"},{"t":"Nachrichtentechnik-Hörsaal (30.10)","c":"lecturehall","lat":49.01271,"lng":8.40944,"u":"KIT"},{"t":"Messtechnik-Hörsaal (30.33)","c":"lecturehall","lat":49.01231,"lng":8.41322,"u":"KIT"},{"t":"Christian-Gerthsen-Hörsaal (30.21)","c":"lecturehall","lat":49.01243,"lng":8.41157,"u":"KIT"},{"t":"Gottlieb-Daimler-Hörsaal (10.21)","c":"lecturehall","lat":49.00946,"lng":8.41343,"u":"KIT"},{"t":"Audimax (30.95)","c":"lecturehall","lat":49.01271,"lng":8.41573,"u":"KIT"},{"t":"Wolfgang-Gaede-Hörsaal (30.22)","c":"lecturehall","lat":49.01256,"lng":8.41039,"u":"KIT"},{"t":"Physik-Hörsaal Nr. 3 (30.22)","c":"lecturehall","lat":49.01242,"lng":8.41071,"u":"KIT"},{"t":"Heinrich-Hertz-Hörsaal (10.11)","c":"lecturehall","lat":49.00948,"lng":8.41292,"u":"KIT"},{"t":"Chemie-Hörsaal I (30.41)","c":"lecturehall","lat":49.0126,"lng":8.41385,"u":"KIT"},{"t":"Rudolf-Criegee-Hörsaal (30.41)","c":"lecturehall","lat":49.0126,"lng":8.41385,"u":"KIT"},{"t":"Rudolf-Plank-Hörsaal (40.32)","c":"lecturehall","lat":49.01457,"lng":8.41734,"u":"KIT"},{"t":"Oberer Hörsaal Maschinenbau (10.91)","c":"lecturehall","lat":49.00992,"lng":8.41285,"u":"KIT"},{"t":"Mittlerer Hörsaal Maschinenbau (10.91)","c":"lecturehall","lat":49.00996,"lng":8.41291,"u":"KIT"},{"t":"Kleiner Hörsaal Bauingenieure (10.50)","c":"lecturehall","lat":49.00972,"lng":8.41689,"u":"KIT"},{"t":"Hörsaal 101 (10.50)","c":"lecturehall","lat":49.00968,"lng":8.41689,"u":"KIT"},{"t":"Hörsaal 102 (10.50)","c":"lecturehall","lat":49.00969,"lng":8.41687,"u":"KIT"},{"t":"Physik-Hörsaal Nr. 4 (30.22)","c":"lecturehall","lat":49.01245,"lng":8.41066,"u":"KIT"},{"t":"Fritz-Haller-Hörsaal (20.40)","c":"lecturehall","lat":49.01104,"lng":8.4109,"u":"KIT"},{"t":"Neuer Hörsaal Architektur (20.40)","c":"lecturehall","lat":49.01098,"lng":8.41091,"u":"KIT"},{"t":"Neuer Hörsaal Chemie (30.46)","c":"lecturehall","lat":49.01183,"lng":8.41388,"u":"KIT"},{"t":"Engler-Bunte-Hörsaal (40.50)","c":"lecturehall","lat":49.01401,"lng":8.41431,"u":"KIT"},{"t":"Bauingenieure-Hörsaal (50.31)","c":"lecturehall","lat":49.01414,"lng":8.42099,"u":"KIT"},{"t":"Chemie-Hörsaal II (30.41)","c":"lecturehall","lat":49.01241,"lng":8.41389,"u":"KIT"},{"t":"Chemie-Hörsaal III (30.41)","c":"lecturehall","lat":49.01241,"lng":8.41384,"u":"KIT"},{"t":"10.21","c":"building","lat":49.00945,"lng":8.41346,"u":"KIT"},{"t":"10.23","c":"building","lat":49.00937,"lng":8.41428,"u":"KIT"},{"t":"40.27","c":"building","lat":49.01437,"lng":8.41573,"u":"KIT"},{"t":"30.43","c":"building","lat":49.01237,"lng":8.41451,"u":"KIT"},{"t":"40.18","c":"building","lat":49.0155,"lng":8.41484,"u":"KIT"},{"t":"40.19","c":"building","lat":49.01448,"lng":8.41445,"u":"KIT"},{"t":"20.54","c":"building","lat":49.01195,"lng":8.40923,"u":"KIT"},{"t":"20.52","c":"building","lat":49.01242,"lng":8.409,"u":"KIT"},{"t":"20.53","c":"building","lat":49.01217,"lng":8.409,"u":"KIT"},{"t":"20.50","c":"building","lat":49.0124,"lng":8.40874,"u":"KIT"},{"t":"20.51","c":"building","lat":49.0123,"lng":8.40904,"u":"KIT"},{"t":"40.11","c":"building","lat":49.014,"lng":8.41489,"u":"KIT"},{"t":"40.12","c":"building","lat":49.01436,"lng":8.41486,"u":"KIT"},{"t":"40.13","c":"building","lat":49.01471,"lng":8.41518,"u":"KIT"},{"t":"40.14","c":"building","lat":49.01478,"lng":8.41453,"u":"KIT"},{"t":"30.12","c":"building","lat":49.01312,"lng":8.40918,"u":"KIT"},{"t":"30.11","c":"building","lat":49.0131,"lng":8.40976,"u":"KIT"},{"t":"30.10","c":"building","lat":49.01288,"lng":8.40949,"u":"KIT"},{"t":"08.03","c":"building","lat":49.00761,"lng":8.40435,"u":"KIT"},{"t":"30.96","c":"building","lat":49.013,"lng":8.41598,"u":"KIT"},{"t":"30.95","c":"building","lat":49.01268,"lng":8.41569,"u":"KIT"},{"t":"30.93","c":"building","lat":49.01273,"lng":8.41333,"u":"KIT"},{"t":"30.29","c":"building","lat":49.01192,"lng":8.41168,"u":"KIT"},{"t":"30.91","c":"building","lat":49.01328,"lng":8.41374,"u":"KIT"},{"t":"30.90","c":"building","lat":49.01328,"lng":8.41426,"u":"KIT"},{"t":"40.21","c":"building","lat":49.01407,"lng":8.4157,"u":"KIT"},{"t":"11.40","c":"building","lat":49.01017,"lng":8.41184,"u":"KIT"},{"t":"10.95","c":"building","lat":49.01006,"lng":8.41419,"u":"KIT"},{"t":"10.94","c":"building","lat":49.01029,"lng":8.4138,"u":"KIT"},{"t":"01.52","c":"building","lat":49.01307,"lng":8.40839,"u":"KIT"},{"t":"01.51","c":"building","lat":49.0132,"lng":8.40771,"u":"KIT"},{"t":"10.50","c":"building","lat":49.00951,"lng":8.41695,"u":"KIT"},{"t":"06.46","c":"building","lat":49.02042,"lng":8.36752,"u":"KIT"},{"t":"30.80","c":"building","lat":49.01327,"lng":8.41485,"u":"KIT"},{"t":"30.81","c":"building","lat":49.01109,"lng":8.41467,"u":"KIT"},{"t":"30.82","c":"building","lat":49.01112,"lng":8.4153,"u":"KIT"},{"t":"50.38","c":"building","lat":49.01491,"lng":8.42104,"u":"KIT"},{"t":"40.23","c":"building","lat":49.01416,"lng":8.41626,"u":"KIT"},{"t":"50.10","c":"building","lat":49.01286,"lng":8.41928,"u":"KIT"},{"t":"50.12","c":"building","lat":49.01289,"lng":8.41956,"u":"KIT"},{"t":"40.22","c":"building","lat":49.01405,"lng":8.4161,"u":"KIT"},{"t":"40.16","c":"building","lat":49.0153,"lng":8.41501,"u":"KIT"},{"t":"20.12","c":"building","lat":49.01257,"lng":8.40664,"u":"KIT"},{"t":"10.40","c":"building","lat":49.00924,"lng":8.41664,"u":"KIT"},{"t":"30.79","c":"building","lat":49.0133,"lng":8.41711,"u":"KIT"},{"t":"05.20","c":"building","lat":49.009,"lng":8.40958,"u":"KIT"},{"t":"30.70","c":"building","lat":49.013,"lng":8.41709,"u":"KIT"},{"t":"40.15","c":"building","lat":49.01508,"lng":8.415,"u":"KIT"},{"t":"10.62","c":"building","lat":49.01055,"lng":8.41748,"u":"KIT"},{"t":"40.17","c":"building","lat":49.01546,"lng":8.41451,"u":"KIT"},{"t":"30.46","c":"building","lat":49.01168,"lng":8.41384,"u":"KIT"},{"t":"50.24","c":"building","lat":49.01009,"lng":8.41938,"u":"KIT"},{"t":"40.24","c":"building","lat":49.01428,"lng":8.41624,"u":"KIT"},{"t":"02.95","c":"building","lat":49.01066,"lng":8.40254,"u":"KIT"},{"t":"40.26","c":"building","lat":49.0145,"lng":8.41598,"u":"KIT"},{"t":"20.14","c":"building","lat":49.01196,"lng":8.4075,"u":"KIT"},{"t":"40.43","c":"building","lat":49.01653,"lng":8.41585,"u":"KIT"},{"t":"40.41","c":"building","lat":49.01795,"lng":8.4142,"u":"KIT"},{"t":"40.40","c":"building","lat":49.01579,"lng":8.41638,"u":"KIT"},{"t":"30.60","c":"building","lat":49.01233,"lng":8.41669,"u":"KIT"},{"t":"30.61","c":"building","lat":49.01229,"lng":8.41729,"u":"KIT"},{"t":"10.70","c":"building","lat":49.00986,"lng":8.41629,"u":"KIT"},{"t":"50.33","c":"building","lat":49.01459,"lng":8.42128,"u":"KIT"},{"t":"50.32","c":"building","lat":49.01395,"lng":8.42157,"u":"KIT"},{"t":"50.31","c":"building","lat":49.01413,"lng":8.42077,"u":"KIT"},{"t":"50.36","c":"building","lat":49.01493,"lng":8.41964,"u":"KIT"},{"t":"50.35","c":"building","lat":49.01469,"lng":8.42042,"u":"KIT"},{"t":"50.34","c":"building","lat":49.01389,"lng":8.41951,"u":"KIT"},{"t":"11.10","c":"building","lat":49.01078,"lng":8.41282,"u":"KIT"},{"t":"11.11","c":"building","lat":49.01105,"lng":8.41261,"u":"KIT"},{"t":"10.64","c":"building","lat":49.00993,"lng":8.41741,"u":"KIT"},{"t":"20.13","c":"building","lat":49.01227,"lng":8.40707,"u":"KIT"},{"t":"20.11","c":"building","lat":49.01296,"lng":8.40643,"u":"KIT"},{"t":"10.61","c":"building","lat":49.01016,"lng":8.41743,"u":"KIT"},{"t":"10.63","c":"building","lat":49.01048,"lng":8.41707,"u":"KIT"},{"t":"40.29","c":"building","lat":49.01468,"lng":8.41574,"u":"KIT"},{"t":"50.25","c":"building","lat":49.00995,"lng":8.41917,"u":"KIT"},{"t":"50.20","c":"building","lat":49.01025,"lng":8.4189,"u":"KIT"},{"t":"50.21","c":"building","lat":49.01087,"lng":8.419,"u":"KIT"},{"t":"50.22","c":"building","lat":49.01082,"lng":8.41959,"u":"KIT"},{"t":"50.23","c":"building","lat":49.01007,"lng":8.41969,"u":"KIT"},{"t":"30.51","c":"building","lat":49.01099,"lng":8.41697,"u":"KIT"},{"t":"30.50","c":"building","lat":49.01134,"lng":8.41642,"u":"KIT"},{"t":"05.01","c":"building","lat":49.00904,"lng":8.40535,"u":"KIT"},{"t":"20.21","c":"building","lat":49.0121,"lng":8.40808,"u":"KIT"},{"t":"20.20","c":"building","lat":49.01251,"lng":8.40796,"u":"KIT"},{"t":"11.23","c":"building","lat":49.01074,"lng":8.41339,"u":"KIT"},{"t":"11.22","c":"building","lat":49.01059,"lng":8.41404,"u":"KIT"},{"t":"11.21","c":"building","lat":49.01079,"lng":8.41405,"u":"KIT"},{"t":"11.20","c":"building","lat":49.01103,"lng":8.41217,"u":"KIT"},{"t":"30.45","c":"building","lat":49.01169,"lng":8.41382,"u":"KIT"},{"t":"07.30","c":"building","lat":49.01414,"lng":8.42578,"u":"KIT"},{"t":"30.42","c":"building","lat":49.01296,"lng":8.41423,"u":"KIT"},{"t":"10.11","c":"building","lat":49.00933,"lng":8.41223,"u":"KIT"},{"t":"40.28","c":"building","lat":49.01509,"lng":8.41592,"u":"KIT"},{"t":"10.12","c":"building","lat":49.0096,"lng":8.41179,"u":"KIT"},{"t":"40.32","c":"building","lat":49.01453,"lng":8.41733,"u":"KIT"},{"t":"40.31","c":"building","lat":49.01405,"lng":8.41722,"u":"KIT"},{"t":"20.30","c":"building","lat":49.01114,"lng":8.4093,"u":"KIT"},{"t":"30.31","c":"building","lat":49.01242,"lng":8.41319,"u":"KIT"},{"t":"40.33","c":"building","lat":49.01495,"lng":8.41716,"u":"KIT"},{"t":"30.33","c":"building","lat":49.01226,"lng":8.4132,"u":"KIT"},{"t":"30.32","c":"building","lat":49.01239,"lng":8.41271,"u":"KIT"},{"t":"30.35","c":"building","lat":49.01198,"lng":8.41267,"u":"KIT"},{"t":"30.34","c":"building","lat":49.01171,"lng":8.41303,"u":"KIT"},{"t":"30.36","c":"building","lat":49.01193,"lng":8.41234,"u":"KIT"},{"t":"50.40","c":"building","lat":49.01547,"lng":8.42037,"u":"KIT"},{"t":"50.41","c":"building","lat":49.01569,"lng":8.41946,"u":"KIT"},{"t":"01.96","c":"building","lat":49.0089,"lng":8.4113,"u":"KIT"},{"t":"01.94","c":"building","lat":49.00814,"lng":8.40898,"u":"KIT"},{"t":"01.93","c":"building","lat":49.00843,"lng":8.40875,"u":"KIT"},{"t":"01.92","c":"building","lat":49.00845,"lng":8.40891,"u":"KIT"},{"t":"10.91","c":"building","lat":49.0099,"lng":8.41322,"u":"KIT"},{"t":"10.93","c":"building","lat":49.01033,"lng":8.41342,"u":"KIT"},{"t":"10.92","c":"building","lat":49.01033,"lng":8.41301,"u":"KIT"},{"t":"10.96","c":"building","lat":49.00983,"lng":8.41417,"u":"KIT"},{"t":"10.86","c":"building","lat":49.01011,"lng":8.41636,"u":"KIT"},{"t":"10.34","c":"building","lat":49.00921,"lng":8.416,"u":"KIT"},{"t":"10.33","c":"building","lat":49.00937,"lng":8.41602,"u":"KIT"},{"t":"10.32","c":"building","lat":49.00923,"lng":8.41502,"u":"KIT"},{"t":"10.31","c":"building","lat":49.0092,"lng":8.41372,"u":"KIT"},{"t":"10.30","c":"building","lat":49.00958,"lng":8.41548,"u":"KIT"},{"t":"30.22","c":"building","lat":49.01257,"lng":8.41068,"u":"KIT"},{"t":"30.23","c":"building","lat":49.01293,"lng":8.4111,"u":"KIT"},{"t":"20.44","c":"building","lat":49.01111,"lng":8.41109,"u":"KIT"},{"t":"30.24","c":"building","lat":49.01318,"lng":8.41076,"u":"KIT"},{"t":"30.25","c":"building","lat":49.01288,"lng":8.41168,"u":"KIT"},{"t":"40.04","c":"building","lat":49.01519,"lng":8.4145,"u":"KIT"},{"t":"40.02","c":"building","lat":49.01429,"lng":8.41519,"u":"KIT"},{"t":"30.44","c":"building","lat":49.01187,"lng":8.41442,"u":"KIT"},{"t":"10.82","c":"building","lat":49.01022,"lng":8.41555,"u":"KIT"},{"t":"10.83","c":"building","lat":49.01065,"lng":8.41518,"u":"KIT"},{"t":"10.81","c":"building","lat":49.01027,"lng":8.41561,"u":"KIT"},{"t":"11.30","c":"building","lat":49.01027,"lng":8.41252,"u":"KIT"},{"t":"10.87","c":"building","lat":49.01009,"lng":8.41686,"u":"KIT"},{"t":"10.84","c":"building","lat":49.01068,"lng":8.41578,"u":"KIT"},{"t":"10.85","c":"building","lat":49.01065,"lng":8.41646,"u":"KIT"},{"t":"40.25","c":"building","lat":49.01451,"lng":8.41627,"u":"KIT"},{"t":"10.88","c":"building","lat":49.01031,"lng":8.41638,"u":"KIT"},{"t":"10.89","c":"building","lat":49.01037,"lng":8.41656,"u":"KIT"},{"t":"30.21","c":"building","lat":49.01239,"lng":8.41158,"u":"KIT"},{"t":"30.41","c":"building","lat":49.01234,"lng":8.41383,"u":"KIT"},{"t":"20.40","c":"building","lat":49.01126,"lng":8.41137,"u":"KIT"},{"t":"30.28","c":"building","lat":49.01296,"lng":8.41222,"u":"KIT"},{"t":"30.48","c":"building","lat":49.01317,"lng":8.41478,"u":"KIT"},{"t":"30.49","c":"building","lat":49.01351,"lng":8.41538,"u":"KIT"},{"t":"40.50","c":"building","lat":49.01418,"lng":8.41438,"u":"KIT"},{"t":"40.51","c":"building","lat":49.01414,"lng":8.41491,"u":"KIT"},{"t":"40.44","c":"building","lat":49.01615,"lng":8.41488,"u":"KIT"},{"t":"01.80","c":"building","lat":49.00987,"lng":8.41098,"u":"KIT"},{"t":"01.85","c":"building","lat":49.00887,"lng":8.41043,"u":"KIT"},{"t":"01.86","c":"building","lat":49.00631,"lng":8.41061,"u":"KIT"},{"t":"01.87","c":"building","lat":49.0051,"lng":8.41154,"u":"KIT"},{"t":"01.90","c":"building","lat":49.00965,"lng":8.41101,"u":"KIT"},{"t":"01.95","c":"building","lat":49.00903,"lng":8.41213,"u":"KIT"},{"t":"01.99","c":"building","lat":49.00966,"lng":8.40757,"u":"KIT"},{"t":"09.20","c":"building","lat":49.00944,"lng":8.39324,"u":"KIT"},{"t":"09.21","c":"building","lat":49.01305,"lng":8.37527,"u":"KIT"},{"t":"09.22","c":"building","lat":48.9933,"lng":8.34448,"u":"KIT"},{"t":"09.23","c":"building","lat":49.00519,"lng":8.39072,"u":"KIT"},{"t":"3300","c":"building","lat":49.01121,"lng":8.39536,"u":"KIT"},{"t":"10.22 - LAZ","c":"building","lat":49.00941,"lng":8.41389,"u":"KIT"},{"t":"50.28 - InformatiKOM II","c":"building","lat":49.01057,"lng":8.41924,"u":"KIT"},{"t":"50.19 - InformatiKOM I","c":"building","lat":49.01137,"lng":8.41882,"u":"KIT"},{"t":"Mensa","c":"facility","lat":49.01196,"lng":8.41684,"u":"KIT"},{"t":"Bibliothek (Campus Süd)","c":"facility","lat":49.01101,"lng":8.41642,"u":"KIT"},{"t":"Bibliothek (Campus Nord)","c":"facility","lat":49.09464,"lng":8.4283,"u":"KIT"},{"t":"Sprachenzentrum (Geb. 50.20)","c":"facility","lat":49.01035,"lng":8.41879,"u":"KIT"},{"t":"AKK (Studierendenzentrum)","c":"facility","lat":49.01112,"lng":8.41487,"u":"KIT"},{"t":"Studierendenservice","c":"facility","lat":49.00976,"lng":8.4118,"u":"KIT"},{"t":"KIT-Shuttle (Haltestelle Campus Süd)","c":"facility","lat":49.01017,"lng":8.41823,"u":"KIT"},{"t":"House of Competence (HOC)","c":"facility","lat":49.00636,"lng":8.41065,"u":"KIT"},{"t":"Scientific Computing Center (SCC), CS","c":"facility","lat":49.01253,"lng":8.40793,"u":"KIT"},{"t":"Internationales (INTL)","c":"facility","lat":49.01031,"lng":8.41889,"u":"KIT"},{"t":"International Students Office (INTL)","c":"facility","lat":49.01031,"lng":8.41889,"u":"KIT"},{"t":"AStA","c":"facility","lat":49.01215,"lng":8.41597,"u":"KIT"},{"t":"MINT-Kolleg","c":"facility","lat":49.01035,"lng":8.41879,"u":"KIT"},{"t":"Lernzentrum am Fasanenschlösschen (Geb. 30.28)","c":"facility","lat":49.01267,"lng":8.41226,"u":"KIT"},{"t":"Zentrale Studienberatung (ZSB)","c":"facility","lat":49.01038,"lng":8.41248,"u":"KIT"},{"t":"Hochschulsport","c":"facility","lat":49.01605,"lng":8.41686,"u":"KIT"},{"t":"KIT-Shuttle (Haltestelle Campus Nord, Südtor)","c":"facility","lat":49.09132,"lng":8.42808,"u":"KIT"}],"addr":{"10.81":"Otto-Ammann-Platz 1, 76131 Karlsruhe","10.50":"Reinhard-Baumeister-Platz 1, 76131 Karlsruhe","40.40":"Engler-Bunte-Ring 15, 76131 Karlsruhe","50.20":"Adenauerring 2, 76131 Karlsruhe","30.21":"Engesserstraße 9, 76131 Karlsruhe","20.40":"Englerstraße 7, 76131 Karlsruhe","40.32":"Engler-Bunte-Ring 21, 76131 Karlsruhe","50.41":"Adenauerring 20a, 76131 Karlsruhe","30.95":"Straße am Forum 1, 76131 Karlsruhe","10.11":"Engesserstraße 5, 76131 Karlsruhe","10.21":"Kaiserstraße 12, 76131 Karlsruhe","30.22":"Wolfgang-Gaede-Str. 1, 76131 Karlsruhe","11.30":"Hertzstraße 16, 76131 Karlsruhe"},"freq":[{"n":"30.95","note":"Audimax","note_en":"Audimax"},{"n":"50.20","note":"Sprachenzentrum","note_en":"Language Centre"},{"n":"11.30","note":"Studierendenservice","note_en":"Student Services"},{"n":"30.50","note":"KIT-Bibliothek Süd","note_en":"Main Library"},{"n":"10.81","note":"Bauingenieure / Hörsäle","note_en":"Civil Engineering / Halls"},{"n":"10.11","note":"Heinrich-Hertz-Hörsaal","note_en":"Heinrich-Hertz Hall"},{"n":"10.21","note":"Carl-Benz-Hörsaal","note_en":"Carl-Benz Hall"},{"n":"30.21","note":"Gerthsen-Hörsaal","note_en":"Gerthsen Hall"},{"n":"20.40","note":"Architektur / Eiermann","note_en":"Architecture / Eiermann"},{"n":"10.50","note":"Bauingenieurgebäude","note_en":"Civil Engineering Bldg"},{"n":"50.19","note":"InformatiKOM I","note_en":"InformatiKOM I"},{"n":"40.40","note":"Sportzentrum","note_en":"Sports Centre"}]};
+
+const MANUAL_KIT = [
+  {t:'Emil-Mosonyi-Hörsaal HS 62 (10.81)',  c:'lecturehall', u:'KIT', lat:49.01014, lng:8.41554},
+  {t:'Theodor-Rehbock-Hörsaal HS 59 (10.81)',c:'lecturehall', u:'KIT', lat:49.01014, lng:8.41554},
+  {t:'Engesser-Hörsaal HS 93 (10.81)',       c:'lecturehall', u:'KIT', lat:49.01014, lng:8.41554},
+];
+
+const OTHER_UNIS = [
+  // HfM Karlsruhe
+  {t:'Velte-Saal (Schloss Gottesaue)', c:'lecturehall', u:'HfM', lat:49.00478, lng:8.42714, addr:'Am Schloss Gottesaue 7, 76131 Karlsruhe', kw:'hfm musikhochschule kammermusik konzert'},
+  {t:'Genuit-Saal (Schloss Gottesaue)', c:'lecturehall', u:'HfM', lat:49.00478, lng:8.42718, addr:'Am Schloss Gottesaue 7, 76131 Karlsruhe', kw:'hfm musikhochschule orgel'},
+  {t:'Schloss Gottesaue (HfM Hauptgebäude)', c:'building', u:'HfM', lat:49.00459, lng:8.42714, addr:'Am Schloss Gottesaue 7, 76131 Karlsruhe', kw:'hfm rektorat campusone musik'},
+  {t:'Wolfgang-Rihm-Forum (MUT)', c:'lecturehall', u:'HfM', lat:49.00502, lng:8.42580, addr:'Am Schloss Gottesaue 5, 76131 Karlsruhe', kw:'hfm konzertsaal theater mut'},
+  {t:'Marstall / Institut für MusikTheater (IMT)', c:'institute', u:'HfM', lat:49.00410, lng:8.42813, addr:'Am Schloss Gottesaue 17, 76131 Karlsruhe', kw:'hfm oper imt'},
+  {t:'Horst-Günter-Bibliothek', c:'facility', u:'HfM', lat:49.00476, lng:8.42462, addr:'Wolfartsweierer Straße 7, 76131 Karlsruhe', kw:'hfm library bib'},
+  {t:'Kavaliershaus 10', c:'building', u:'HfM', lat:49.00444, lng:8.42459, addr:'Wolfartsweierer Straße 7, 76131 Karlsruhe', kw:'hfm'},
+  {t:'Kavaliershaus 11', c:'building', u:'HfM', lat:49.00472, lng:8.42458, addr:'Wolfartsweierer Straße 7, 76131 Karlsruhe', kw:'hfm'},
+  {t:'Fany-Solter-Haus', c:'building', u:'HfM', lat:49.00506, lng:8.42793, addr:'Am Schloss Gottesaue 13, 76131 Karlsruhe', kw:'hfm'},
+  {t:'Haus Schilling', c:'building', u:'HfM', lat:49.00514, lng:8.42657, addr:'Am Schloss Gottesaue 9, 76131 Karlsruhe', kw:'hfm'},
+  {t:'Römerbau', c:'building', u:'HfM', lat:49.00457, lng:8.42820, addr:'Am Schloss Gottesaue 15, 76131 Karlsruhe', kw:'hfm'},
+
+  // HKA (Hochschule Karlsruhe)
+  {t:'Gebäude A (AStA, Cafeteria, GM)', c:'building', u:'HKA', lat:49.01578, lng:8.39167, addr:'Moltkestraße 30, 76133 Karlsruhe', kw:'hka geb a'},
+  {t:'Gebäude B (Architektur & Bauwesen AB, ZSB)', c:'building', u:'HKA', lat:49.01696, lng:8.39123, addr:'Moltkestraße 30, 76133 Karlsruhe', kw:'hka geb b'},
+  {t:'Gebäude E (EIT, Informatik IWI)', c:'building', u:'HKA', lat:49.01500, lng:8.39002, addr:'Moltkestraße 30, 76133 Karlsruhe', kw:'hka geb e'},
+  {t:'Gebäude F (Maschinenbau MMT, IFS, G-Lab)', c:'building', u:'HKA', lat:49.01560, lng:8.39009, addr:'Moltkestraße 30, 76133 Karlsruhe', kw:'hka geb f sprachen'},
+  {t:'Gebäude K (Wirtschaftswissenschaften W)', c:'building', u:'HKA', lat:49.01325, lng:8.39216, addr:'Bismarckstraße / Moltkestraße, 76133 Karlsruhe', kw:'hka geb k wiwi fachschaft'},
+  {t:'Gebäude LI (Labors Ingenieurwesen, RZ, CAR)', c:'building', u:'HKA', lat:49.01565, lng:8.38946, addr:'Moltkestraße 30, 76133 Karlsruhe', kw:'hka geb li rechenzentrum iaf'},
+  {t:'Gebäude LB (Laborbau)', c:'building', u:'HKA', lat:49.01674, lng:8.39224, addr:'Moltkestraße 30, 76133 Karlsruhe', kw:'hka geb lb'},
+  {t:'Gebäude M (MMT, EIT, IWI, Mensa)', c:'building', u:'HKA', lat:49.01617, lng:8.39014, addr:'Moltkestraße 30, 76133 Karlsruhe', kw:'hka geb m'},
+  {t:'Gebäude N (EIT Dekanat, Sensorik)', c:'building', u:'HKA', lat:49.01691, lng:8.39032, addr:'Moltkestraße 30, 76133 Karlsruhe', kw:'hka geb n'},
+  {t:'Gebäude R (Rektorat, Studierendenbüro, IO)', c:'building', u:'HKA', lat:49.01503, lng:8.39232, addr:'Moltkestraße 30, 76133 Karlsruhe', kw:'hka geb r verwaltung aaa'},
+  {t:'Steinbeis-Haus / Fachbibliothek (SH)', c:'facility', u:'HKA', lat:49.01743, lng:8.39224, addr:'Willy-Andreas-Allee 19, 76131 Karlsruhe', kw:'hka bib library'},
+  {t:'Menseria Moltkestraße 30', c:'facility', u:'HKA', lat:49.01586, lng:8.39142, addr:'Moltkestraße 30, 76133 Karlsruhe', kw:'hka mensa cafeteria'},
+  {t:'POP-UP MENSA (HKA)', c:'facility', u:'HKA', lat:49.01761, lng:8.39217, addr:'Willy-Andreas-Allee, 76131 Karlsruhe', kw:'hka mensa'},
+  {t:'AStA HKA', c:'facility', u:'HKA', lat:49.01569, lng:8.39042, addr:'Moltkestraße 30, 76133 Karlsruhe', kw:'hka asta'},
+  {t:'Öffentliche Baustoffprüfstelle (ÖBP)', c:'institute', u:'HKA', lat:49.01669, lng:8.39286, addr:'Moltkestraße 30, 76133 Karlsruhe', kw:'hka obp'},
+
+  // PH Karlsruhe (Pädagogische Hochschule)
+  {t:'Gebäude 1 (Bau 1 · Hauptgebäude, Rektorat, Aula)', c:'building', u:'PH', lat:49.01331, lng:8.39332, addr:'Bismarckstraße 10, 76133 Karlsruhe', kw:'ph phka bau 1 geb 1'},
+  {t:'Gebäude 2 (Bau 2 · Bibliothek, Caphete)', c:'building', u:'PH', lat:49.01391, lng:8.39318, addr:'Bismarckstraße 10a, 76133 Karlsruhe', kw:'ph phka bau 2 geb 2'},
+  {t:'Gebäude 3 (Bau 3 · Institute & Hörsäle)', c:'building', u:'PH', lat:49.01413, lng:8.39221, addr:'Moltkestraße 9, 76133 Karlsruhe', kw:'ph phka bau 3 geb 3'},
+  {t:'Gebäude 4 (Gebäude IV · Erzbergerstraße)', c:'building', u:'PH', lat:49.02601, lng:8.38507, addr:'Erzbergerstraße 119, 76133 Karlsruhe', kw:'ph phka bau 4 geb 4'},
+  {t:'Hochschulbibliothek (PH)', c:'facility', u:'PH', lat:49.01398, lng:8.39307, addr:'Bismarckstraße 10a, 76133 Karlsruhe', kw:'ph phka library bib'},
+  {t:'Cafeteria / Caphete (PH)', c:'facility', u:'PH', lat:49.01360, lng:8.39292, addr:'Bismarckstraße 10, 76133 Karlsruhe', kw:'ph phka mensa cafe'},
+
+  // HfG / ZKM
+  {t:'HfG Hauptgebäude (Hochschule für Gestaltung)', c:'building', u:'HfG', lat:49.00199, lng:8.38387, addr:'Lorenzstraße 15, 76135 Karlsruhe', kw:'hfg design kunst'},
+  {t:'HfG Tor 2', c:'facility', u:'HfG', lat:49.00186, lng:8.38325, addr:'Lorenzstraße 15, 76135 Karlsruhe', kw:'hfg eingang'},
+  {t:'ZKM | Zentrum für Kunst und Medien', c:'facility', u:'HfG', lat:49.00122, lng:8.38381, addr:'Lorenzstraße 19, 76135 Karlsruhe', kw:'hfg zkm museum'},
+  {t:'ZKM Kubus', c:'lecturehall', u:'HfG', lat:49.00104, lng:8.38412, addr:'Lorenzstraße 19, 76135 Karlsruhe', kw:'hfg zkm konzert'},
+  {t:'ZKM Lichthof 1+2', c:'facility', u:'HfG', lat:49.00283, lng:8.38384, addr:'Lorenzstraße 9, 76135 Karlsruhe', kw:'hfg zkm'},
+  {t:'ZKM Lichthof 8+9', c:'facility', u:'HfG', lat:49.00078, lng:8.38363, addr:'Lorenzstraße 19, 76135 Karlsruhe', kw:'hfg zkm'},
+
+  // DHBW Karlsruhe
+  {t:'DHBW Karlsruhe Hauptgebäude', c:'building', u:'DHBW', lat:49.02623, lng:8.38525, addr:'Erzbergerstraße 121, 76133 Karlsruhe', kw:'dhbw duale hochschule'},
+  {t:'Fachbibliothek der DHBW Karlsruhe (FBD)', c:'facility', u:'DHBW', lat:49.02720, lng:8.38526, addr:'Erzbergerstraße 121, 76133 Karlsruhe', kw:'dhbw library bib fbd'}
+];
+
+const KIT_DE = 'https://www.kit.edu/campusplan/public/scripts/data_de.js';
+const KIT_EN = 'https://www.kit.edu/campusplan/public/scripts/data_en.js';
+
+let data = EMBEDDED.data.concat(OTHER_UNIS);
+let addr = EMBEDDED.addr;
+let freq = [
+  {n:'Velte-Saal', note:'HfM · Schloss Gottesaue', note_en:'HfM · Schloss Gottesaue'},
+  {n:'Gebäude E', note:'HKA · EIT / IWI', note_en:'HKA · EIT / IWI'},
+  {n:'Gebäude 1', note:'PH · Hauptgebäude', note_en:'PH · Main Building'},
+  {n:'10.81', note:'KIT · Bauingenieure / Hörsäle', note_en:'KIT · Civil Eng / Halls'},
+  {n:'30.95', note:'KIT · Audimax', note_en:'KIT · Audimax'},
+  {n:'50.20', note:'KIT · Sprachenzentrum', note_en:'KIT · Language Centre'},
+  {n:'ZKM Kubus', note:'HfG / ZKM', note_en:'HfG / ZKM'},
+  {n:'DHBW', note:'Erzbergerstraße 121', note_en:'Erzbergerstraße 121'}
+];
+let live = false, kitCount = EMBEDDED.data.length;
+let EN_TITLES = {};
+
+const I18N = {
+  en: {
+    title:'KA Campus Navigator',
+    sub:'Search buildings, lecture halls, or concert venues across Karlsruhe universities (KIT, HKA, PH, HfM, HfG, DHBW). One tap opens Google Maps or Apple Maps navigation.',
+    ph:'Search e.g. 10.81, Velte-Saal, HKA E, PH Bau 2, ZKM Kubus',
+    allUnis:'All Unis',
+    all:'All', building:'Buildings', lecturehall:'Halls', institute:'Institutes', facility:'Facilities',
+    nav:'Navigate', gmaps:'Google Maps', apple:'Apple Maps', kit:'KIT campusplan', osm:'OpenStreetMap',
+    copy:'Copy coords', copied:'Copied ✓',
+    chipsTitle:'Quick Landmarks:',
+    found:   n => `Found ${n} result${n===1?'':'s'}`,
+    found30: n => `Found ${n} results (showing top 30 — narrow down search)`,
+    none:'No matching building found. Try a building number, hall name, or university code (e.g. HKA, HfM, PH).',
+    note:'<b>Tip:</b> Select a university above to browse all its buildings directly, or search across all Karlsruhe campuses at once (e.g. <code>hfm velte</code>, <code>hka e</code>, <code>10.81</code>).',
+    live:    n => `● Live KIT data (${n} KIT + ${OTHER_UNIS.length} HKA/PH/HfM/HfG/DHBW locations).`,
+    fallback:n => `○ Offline mode: snapshot (${n} KIT + ${OTHER_UNIS.length} HKA/PH/HfM/HfG/DHBW locations).`,
+    footer:'Data sources: Official KIT campusplan & OpenStreetMap (HKA, PH, HfM, HfG, DHBW). · Made by Difei'
+  },
+  zh: {
+    title:'卡尔斯鲁厄高校导航',
+    sub:'搜索卡尔斯鲁厄各大高校建筑、讲堂或音乐厅（KIT、HKA、PH、HfM 音乐学院、HfG/ZKM、DHBW）。一键打开 Google 地图或 Apple 地图导航。',
+    ph:'搜楼号、厅名或学校，例如 10.81、Velte-Saal、HKA E、PH Bau 2',
+    allUnis:'全部高校',
+    all:'全部', building:'楼栋', lecturehall:'讲堂/音乐厅', institute:'研究所', facility:'设施',
+    nav:'导航', gmaps:'Google 地图', apple:'Apple 地图', kit:'KIT campusplan', osm:'OpenStreetMap',
+    copy:'复制坐标', copied:'已复制 ✓',
+    chipsTitle:'常用校园地标：',
+    found:   n => `找到 ${n} 条结果`,
+    found30: n => `找到 ${n} 条结果（仅显示前 30 条，可输入更具体关键词）`,
+    none:'未找到匹配地点，试试楼号、厅名或学校缩写（如 HKA、HfM、PH）。',
+    note:'<b>提示：</b>点击上方高校标签可直接浏览该校全部楼栋；或在搜索框同时检索全城高校（如 <code>hfm velte</code>、<code>hka e</code>、<code>10.81</code>）。',
+    live:    n => `● 在线数据：已连接 kit.edu 实时库（${n} 条 KIT + ${OTHER_UNIS.length} 条 HKA/PH/HfM/HfG/DHBW）。`,
+    fallback:n => `○ 离线模式：使用内置快照（${n} 条 KIT + ${OTHER_UNIS.length} 条 HKA/PH/HfM/HfG/DHBW）。`,
+    footer:'数据来源：KIT 官方 campusplan 及 OpenStreetMap（HKA、PH、HfM、HfG、DHBW）。 · Made by Difei'
+  }
+};
+
+let lang = 'en';
+try {
+  const s = localStorage.getItem('ka-nav-lang');
+  if (s === 'en' || s === 'zh') lang = s;
+} catch(e) {}
+
+const T = () => I18N[lang];
+let uniFilter = 'all';
+let catFilter = 'all';
+
+const qEl          = document.getElementById('q');
+const resEl        = document.getElementById('results');
+const cntEl        = document.getElementById('count');
+const chipsEl      = document.getElementById('chips');
+const chipsSection = document.getElementById('chips-section');
+const chipsTitleEl = document.getElementById('chips-title');
+const uniFiltersEl = document.getElementById('uni-filters');
+const filtersEl    = document.getElementById('filters');
+const statusEl     = document.getElementById('status');
+const clearBtn     = document.getElementById('clear-btn');
+
+function norm(s) {
+  return (s || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/ß/g, 'ss').replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u');
+}
+function canonNum(s) {
+  let t = norm(s).trim().replace(/[_\-\s]/g, '');
+  t = t.replace(/^(geb|gebaeude|building|horsaal|hs|raum|room)\.?/, '');
+  if (/^\d{4}$/.test(t)) t = t.slice(0,2) + '.' + t.slice(2);
+  if (/^\d{2}\.\d{1}$/.test(t)) t = t + '0';
+  return t;
+}
+function kitId(title) {
+  const m = title.match(/\((\d[\d.]+)\)/);  if (m) return m[1];
+  const m2 = title.match(/^(\d[\d.]+)/);    if (m2) return m2[1];
+  return title;
+}
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function card(it) {
+  const shown  = (lang === 'en' && it.id && EN_TITLES[it.id]) ? EN_TITLES[it.id] : it.t;
+  const uni    = it.u || 'KIT';
+  const key    = kitId(it.t);
+  const nav    = `https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lng}`;
+  const gmaps  = `https://www.google.com/maps/search/?api=1&query=${it.lat},${it.lng}`;
+  const apple  = `https://maps.apple.com/?daddr=${it.lat},${it.lng}`;
+  const kitUrl = `https://www.kit.edu/campusplan/map.php?id=${encodeURIComponent(key)}`;
+  const osm    = `https://www.openstreetmap.org/?mlat=${it.lat}&mlon=${it.lng}#map=18/${it.lat}/${it.lng}`;
+  const a      = it.addr || (uni === 'KIT' ? addr[key] : '') || '';
+  const cat    = T()[it.c] || it.c;
+
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.innerHTML = `
+    <div class="card-head">
+      <h3>${escHtml(shown)}</h3>
+      <span class="uni-badge">${escHtml(uni)}</span>
+    </div>
+    <div class="meta">${escHtml(cat)}${a ? '<br>' + escHtml(a) : ''}
+      <div class="coords">${it.lat}, ${it.lng}</div>
+    </div>
+    <div class="btns">
+      <a class="btn g"  href="${nav}"   target="_blank" rel="noopener">${T().nav}</a>
+      <a class="btn g2" href="${gmaps}" target="_blank" rel="noopener">${T().gmaps}</a>
+      <a class="btn ap" href="${apple}" target="_blank" rel="noopener">${T().apple}</a>
+      ${uni === 'KIT' ? `<a class="btn k" href="${kitUrl}" target="_blank" rel="noopener">${T().kit}</a>` : ''}
+      <a class="btn o"  href="${osm}"   target="_blank" rel="noopener">${T().osm}</a>
+      <button class="copybtn" data-lat="${it.lat}" data-lng="${it.lng}">${T().copy}</button>
+    </div>`;
+  return div;
+}
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.copybtn');
+  if (!btn) return;
+  const lat = btn.dataset.lat, lng = btn.dataset.lng;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(`${lat}, ${lng}`).then(() => {
+      btn.textContent = T().copied;
+      btn.classList.add('ok');
+      setTimeout(() => { btn.textContent = T().copy; btn.classList.remove('ok'); }, 1800);
+    });
+  }
+});
+
+function score(it, query) {
+  const title = norm(it.t) + (it.id && EN_TITLES[it.id] ? ' ' + norm(EN_TITLES[it.id]) : '');
+  const uni   = norm(it.u || 'KIT');
+  const kw    = norm(it.kw || '');
+  const ad    = norm(it.addr || '');
+  const blob  = `${title} ${uni} ${kw} ${ad}`;
+  const qn    = norm(query);
+  const num   = canonNum(query);
+  const id    = kitId(it.t);
+
+  if (it.u === 'KIT' && id === num) return 100;
+  if (title === qn) return 95;
+  if (it.u === 'KIT' && title.includes('(' + num + ')')) return 90;
+  if (title.startsWith(qn)) return 85;
+  if (title.includes(qn)) return 70;
+  if (num.length >= 2 && canonNum(title).includes(num)) return 55;
+  if (blob.includes(qn)) return 50;
+
+  const tokens = qn.split(/\s+/).filter(Boolean);
+  if (tokens.length > 1 && tokens.every(tok => blob.includes(tok))) return 45;
+  return 0;
+}
+
+function doSearch() {
+  const s = qEl.value.trim();
+  clearBtn.classList.toggle('visible', s.length > 0);
+
+  const pool = data.filter(d =>
+    (uniFilter === 'all' || d.u === uniFilter) &&
+    (catFilter === 'all' || d.c === catFilter)
+  );
+  resEl.innerHTML = '';
+
+  if (!s) {
+    if (uniFilter !== 'all' && uniFilter !== 'KIT') {
+      chipsSection.classList.add('hidden');
+      cntEl.textContent = pool.length ? T().found(pool.length) : T().none;
+      pool.forEach(it => resEl.appendChild(card(it)));
+    } else {
+      chipsSection.classList.remove('hidden');
+      cntEl.textContent = '';
+    }
+    return;
+  }
+
+  chipsSection.classList.add('hidden');
+
+  const scored = pool
+    .map(d => ({d, sc: score(d, s)}))
+    .filter(x => x.sc > 0)
+    .sort((a, b) => b.sc - a.sc || a.d.t.localeCompare(b.d.t));
+
+  const list = scored.map(x => x.d);
+  cntEl.textContent = list.length
+    ? (list.length > 30 ? T().found30(list.length) : T().found(list.length))
+    : T().none;
+
+  list.slice(0, 30).forEach(it => resEl.appendChild(card(it)));
+}
+
+function renderChrome() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.getElementById('title').textContent  = T().title;
+  document.getElementById('sub').textContent    = T().sub;
+  document.getElementById('note').innerHTML     = T().note;
+  document.getElementById('footer').textContent = T().footer;
+  qEl.placeholder = T().ph;
+  document.getElementById('btn-zh').classList.toggle('on', lang === 'zh');
+  document.getElementById('btn-en').classList.toggle('on', lang === 'en');
+
+  statusEl.textContent = live ? T().live(kitCount) : T().fallback(kitCount);
+  statusEl.className   = 'status' + (live ? '' : ' offline');
+  chipsTitleEl.textContent = T().chipsTitle;
+
+  uniFiltersEl.innerHTML = '';
+  [['all',T().allUnis],['KIT','KIT'],['HKA','HKA'],['PH','PH'],['HfM','HfM'],['HfG','HfG'],['DHBW','DHBW']].forEach(([v, label]) => {
+    const b = document.createElement('button');
+    b.className = 'fbtn' + (uniFilter === v ? ' on' : '');
+    b.textContent = label;
+    b.onclick = () => { uniFilter = v; renderChrome(); doSearch(); };
+    uniFiltersEl.appendChild(b);
+  });
+
+  filtersEl.innerHTML = '';
+  [['all',T().all],['building',T().building],['lecturehall',T().lecturehall],
+   ['institute',T().institute],['facility',T().facility]].forEach(([v, label]) => {
+    const b = document.createElement('button');
+    b.className = 'fbtn' + (catFilter === v ? ' on' : '');
+    b.textContent = label;
+    b.onclick = () => { catFilter = v; renderChrome(); doSearch(); };
+    filtersEl.appendChild(b);
+  });
+
+  chipsEl.innerHTML = '';
+  freq.forEach(f => {
+    const note = lang === 'en' ? f.note_en : f.note;
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.innerHTML = `<strong>${escHtml(f.n)}</strong> <small>${escHtml(note)}</small>`;
+    b.onclick = () => { qEl.value = f.n; doSearch(); };
+    chipsEl.appendChild(b);
+  });
+}
+
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem('ka-nav-lang', l); } catch(e) {}
+  renderChrome();
+  doSearch();
+}
+document.getElementById('btn-zh').onclick = () => setLang('zh');
+document.getElementById('btn-en').onclick = () => setLang('en');
+
+qEl.addEventListener('input', doSearch);
+clearBtn.addEventListener('click', () => { qEl.value = ''; qEl.focus(); doSearch(); });
+
+function parseKitJS(text) {
+  const m = text.match(/var cp_repository_data\s*=\s*(\[.*\]);?\s*$/s);
+  if (!m) throw new Error('parse failed');
+  const arr = JSON.parse(m[1]);
+  return arr.map(d => ({
+    t:   d.title,
+    c:   d.category,
+    u:   'KIT',
+    lat: parseFloat(d.positionList[0][0]),
+    lng: parseFloat(d.positionList[0][1]),
+    id:  d.id
+  }));
+}
+
+async function fetchLive() {
+  try {
+    const [rde, ren] = await Promise.all([fetch(KIT_DE), fetch(KIT_EN)]);
+    if (!rde.ok || !ren.ok) throw new Error('HTTP ' + rde.status + '/' + ren.status);
+    const de = parseKitJS(await rde.text());
+    const en = parseKitJS(await ren.text());
+    en.forEach(e => { EN_TITLES[e.id] = e.t; });
+    data     = MANUAL_KIT.concat(de, OTHER_UNIS);
+    live     = true;
+    kitCount = MANUAL_KIT.length + de.length;
+  } catch(e) {
+    live = false;
+  }
+  renderChrome();
+  doSearch();
+}
+
+renderChrome();
+doSearch();
+fetchLive();
+</script>
+</body>
+</html>
